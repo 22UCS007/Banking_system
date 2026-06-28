@@ -1,0 +1,8 @@
+build/
+.vs/
+.vscode/
+*.exe
+*.obj
+*.o
+*.out
+data/bank_data.txt

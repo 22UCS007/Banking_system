@@ -1,0 +1,543 @@
+% ============================================================
+%  Banking Management System (C++) - Project Explanation
+%  Overleaf-ready LaTeX document
+%  Compile with: pdfLaTeX (default on Overleaf)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% ---------- Colors ----------
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codekey}{RGB}{0,0,180}
+\definecolor{codecom}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{170,0,0}
+\definecolor{boxblue}{RGB}{225,235,250}
+\definecolor{boxborder}{RGB}{120,150,200}
+\definecolor{nodefill}{RGB}{235,242,252}
+\definecolor{nodeline}{RGB}{90,120,170}
+
+% ---------- Hyperlinks ----------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    citecolor=blue!60!black
+}
+
+% ---------- Code listing style ----------
+\lstdefinestyle{cpp}{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekey}\bfseries,
+    commentstyle=\color{codecom}\itshape,
+    stringstyle=\color{codestr},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    tabsize=4,
+    captionpos=b
+}
+\lstset{style=cpp}
+
+% ---------- Concept box ----------
+\newtcolorbox{conceptbox}[1]{
+    colback=boxblue,
+    colframe=boxborder,
+    fonttitle=\bfseries,
+    title=#1,
+    boxrule=0.6pt,
+    arc=2pt,
+    left=6pt,right=6pt,top=4pt,bottom=4pt
+}
+
+% ---------- Title formatting ----------
+\titleformat{\section}{\Large\bfseries\color{blue!40!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!30!black}}{\thesubsection}{1em}{}
+
+% ---------- TikZ node styles ----------
+\tikzset{
+    box/.style={
+        rectangle, rounded corners=3pt, draw=nodeline, fill=nodefill,
+        thick, minimum width=2.6cm, minimum height=0.9cm, align=center,
+        font=\small
+    },
+    smallbox/.style={
+        rectangle, rounded corners=2pt, draw=nodeline, fill=nodefill,
+        thick, minimum width=2.2cm, minimum height=0.8cm, align=center,
+        font=\footnotesize
+    },
+    arrow/.style={-{Stealth[length=3mm]}, thick, draw=nodeline!80!black},
+    label/.style={font=\footnotesize\itshape, color=black!70}
+}
+
+% ============================================================
+\begin{document}
+
+% ---------- Title Page ----------
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\bfseries Banking Management System\par}
+    \vspace{0.5cm}
+    {\Large A Console Application in Modern C++ (C++17)\par}
+    \vspace{1.5cm}
+    \begin{tikzpicture}
+        \node[box, fill=boxblue, minimum width=4cm, minimum height=1.2cm]
+            {\textbf{Bank Core}};
+    \end{tikzpicture}
+    \vspace{1.5cm}
+
+    {\large Project Documentation \& Explanation Guide\par}
+    \vspace{0.5cm}
+    {\normalsize Demonstrating OOP, STL, Polymorphism, and File Persistence\par}
+    \vfill
+    {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Project Overview}
+% ============================================================
+
+The \textbf{Banking Management System} is a console-based application written in
+\textbf{C++17}. It allows a user to create bank accounts, deposit and withdraw money,
+transfer funds between accounts, and view transaction history. All data is stored in a
+text file, so it \emph{persists} even after the program is closed.
+
+\begin{conceptbox}{One-line summary}
+A console banking application that uses \textbf{Object-Oriented Programming},
+\textbf{STL containers}, and \textbf{file handling} to manage accounts and transactions.
+\end{conceptbox}
+
+\subsection{Key Features}
+\begin{itemize}[leftmargin=*]
+    \item Create \textbf{Savings} and \textbf{Current} accounts (different rules).
+    \item Deposit, withdraw, and transfer money with validation.
+    \item View account details and full transaction history.
+    \item Persist all data to a text file (\texttt{data/bank\_data.txt}).
+    \item Graceful handling of invalid input and edge cases.
+\end{itemize}
+
+\subsection{Core Concepts Demonstrated}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Concept} & \textbf{Where it appears} \\
+\hline
+Encapsulation & Private/protected members, getters \\
+Inheritance & \texttt{SavingsAccount}, \texttt{CurrentAccount} extend \texttt{Account} \\
+Polymorphism & Virtual \texttt{canWithdraw()} runs the correct rule \\
+Abstraction & \texttt{Account} is an abstract base class \\
+STL & \texttt{std::map}, \texttt{std::vector}, \texttt{std::unique\_ptr} \\
+File I/O & Save/load via \texttt{FileManager} (serialization) \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{High-Level Architecture}
+% ============================================================
+
+The project is organized into clear layers. Each part has \textbf{one job}, which keeps
+the code easy to understand and maintain.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.1cm and 1.6cm]
+    \node[box] (main) {main.cpp\\\footnotesize(entry point)};
+    \node[box, below=of main] (menu) {Menu\\\footnotesize(user interface)};
+    \node[box, below=of menu] (bank) {Bank\\\footnotesize(business logic)};
+    \node[smallbox, below left=1.2cm and 0.3cm of bank] (acc) {Account\\\footnotesize(+ Savings,\\Current)};
+    \node[smallbox, below=of bank] (tx) {Transaction\\\footnotesize(records)};
+    \node[smallbox, below right=1.2cm and 0.3cm of bank] (fm) {FileManager\\\footnotesize(save/load)};
+    \node[box, below=2.6cm of tx, fill=boxblue] (file) {data/bank\_data.txt\\\footnotesize(persistent storage)};
+
+    \draw[arrow] (main) -- (menu);
+    \draw[arrow] (menu) -- (bank);
+    \draw[arrow] (bank) -- (acc);
+    \draw[arrow] (bank) -- (tx);
+    \draw[arrow] (bank) -- (fm);
+    \draw[arrow] (fm) -- (file);
+\end{tikzpicture}
+\end{center}
+
+\begin{conceptbox}{How to remember it}
+\texttt{main} starts the program $\rightarrow$ \texttt{Menu} talks to the user
+$\rightarrow$ \texttt{Bank} does the real work $\rightarrow$ \texttt{Account} objects hold
+money and enforce rules $\rightarrow$ \texttt{FileManager} saves everything to a file.
+\end{conceptbox}
+
+\subsection{File Structure}
+\begin{lstlisting}[language=bash, numbers=none, basicstyle=\ttfamily\small]
+c++/
+  include/        Header files (.hpp) - declarations
+    account.hpp, savings_account.hpp, current_account.hpp
+    transaction.hpp, bank.hpp, file_manager.hpp, menu.hpp
+  src/            Source files (.cpp) - definitions
+    main.cpp, menu.cpp, bank.cpp, account.cpp
+    savings_account.cpp, current_account.cpp
+    transaction.cpp, file_manager.cpp
+  data/           Saved data
+    bank_data.txt
+  CMakeLists.txt  Build configuration
+  build.bat       Simple g++ build script
+\end{lstlisting}
+
+% ============================================================
+\section{The Class Design}
+% ============================================================
+
+\subsection{Inheritance Hierarchy}
+
+The heart of the design is the \texttt{Account} class hierarchy. \texttt{Account} is an
+\textbf{abstract base class} -- you cannot create a plain \texttt{Account}; you must create
+a \texttt{SavingsAccount} or \texttt{CurrentAccount}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm and 2cm]
+    \node[box, fill=boxblue, minimum width=4cm] (base)
+        {\textbf{Account} \footnotesize(abstract)\\\scriptsize+ deposit() / withdraw()\\\scriptsize virtual canWithdraw() = 0};
+    \node[box, below left=of base, minimum width=3.4cm] (sav)
+        {\textbf{SavingsAccount}\\\scriptsize min balance Rs 500};
+    \node[box, below right=of base, minimum width=3.4cm] (cur)
+        {\textbf{CurrentAccount}\\\scriptsize overdraft Rs 10000};
+
+    \draw[arrow] (sav) -- node[label, left] {is-a} (base.south west);
+    \draw[arrow] (cur) -- node[label, right] {is-a} (base.south east);
+\end{tikzpicture}
+\end{center}
+
+\begin{conceptbox}{Inheritance ("is-a" relationship)}
+A \texttt{SavingsAccount} \emph{is an} \texttt{Account}, and a \texttt{CurrentAccount}
+\emph{is an} \texttt{Account}. They \textbf{share} common data (account number, name, balance)
+but each defines its \textbf{own withdrawal rule}.
+\end{conceptbox}
+
+\subsection{The Abstract Base Class}
+
+\begin{lstlisting}[caption={include/account.hpp (key parts)}]
+enum class AccountType { Savings, Current };
+
+class Account {
+public:
+    Account(int accountNumber, std::string holderName,
+            std::string phone, double balance);
+    virtual ~Account() = default;
+
+    // Pure virtual: every child MUST define these
+    virtual bool canWithdraw(double amount) const = 0;
+    virtual std::string typeName() const = 0;
+
+    void deposit(double amount);   // shared by all accounts
+    bool withdraw(double amount);  // shared - calls canWithdraw()
+
+protected:
+    int accountNumber_;
+    std::string holderName_;
+    double balance_;
+};
+\end{lstlisting}
+
+\begin{conceptbox}{What does \texttt{= 0} mean?}
+\texttt{virtual bool canWithdraw(...) = 0;} is a \textbf{pure virtual function}. It has no
+body in the base class -- it forces every child class to provide its own version. This is
+what makes \texttt{Account} \emph{abstract} (cannot be created directly).
+\end{conceptbox}
+
+\subsection{The Two Child Classes}
+
+The only meaningful difference between the two account types is the
+\texttt{canWithdraw()} rule.
+
+\begin{lstlisting}[caption={The one rule that differs}]
+// SavingsAccount: balance must stay at or above Rs 500
+bool SavingsAccount::canWithdraw(double amount) const {
+    return (balance_ - amount) >= kMinBalance;   // 500
+}
+
+// CurrentAccount: balance can go negative (overdraft)
+bool CurrentAccount::canWithdraw(double amount) const {
+    return (balance_ - amount) >= -kOverdraftLimit; // -10000
+}
+\end{lstlisting}
+
+% ============================================================
+\section{Polymorphism: The Key Concept}
+% ============================================================
+
+Polymorphism means \textbf{"one interface, many behaviors."} The \texttt{Bank} treats every
+account the same way (as an \texttt{Account}), but each account behaves according to its real
+type.
+
+\subsection{How a Withdrawal Works}
+
+The \texttt{withdraw()} function is written \textbf{once} in the base class, but it calls the
+\textbf{virtual} \texttt{canWithdraw()}, which differs per account type.
+
+\begin{lstlisting}[caption={src/account.cpp - shared withdraw}]
+bool Account::withdraw(double amount) {
+    if (amount <= 0.0) return false;
+    if (!canWithdraw(amount)) return false;  // <-- virtual call
+    balance_ -= amount;
+    return true;
+}
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.0cm and 1.2cm]
+    \node[box, minimum width=4.5cm] (call) {Bank calls\\\texttt{account->withdraw(amount)}};
+    \node[box, below=of call, minimum width=4.5cm] (shared) {Runs shared\\\texttt{Account::withdraw()}};
+    \node[box, below=of shared, minimum width=4.5cm, fill=boxblue] (virt) {Calls virtual\\\texttt{canWithdraw(amount)}};
+    \node[smallbox, below left=1.2cm and 0.1cm of virt] (sav) {Savings rule\\\scriptsize(>= Rs 500)};
+    \node[smallbox, below right=1.2cm and 0.1cm of virt] (cur) {Current rule\\\scriptsize(overdraft)};
+
+    \draw[arrow] (call) -- (shared);
+    \draw[arrow] (shared) -- (virt);
+    \draw[arrow] (virt) -- node[label, left] {if Savings} (sav);
+    \draw[arrow] (virt) -- node[label, right] {if Current} (cur);
+\end{tikzpicture}
+\end{center}
+
+\begin{conceptbox}{Why this is powerful}
+The \texttt{Bank} does not need to know or check whether an account is Savings or Current.
+It just calls \texttt{withdraw()}, and C++ automatically runs the correct rule. To add a new
+account type later, you only write a new class -- you never modify the \texttt{Bank}.
+\end{conceptbox}
+
+% ============================================================
+\section{Data Storage with STL}
+% ============================================================
+
+The \texttt{Bank} stores its data using two STL containers:
+
+\begin{lstlisting}[caption={include/bank.hpp - data members}]
+std::map<int, std::unique_ptr<Account>> accounts_;  // key = account number
+std::vector<Transaction> transactions_;             // history log
+\end{lstlisting}
+
+\subsection{Why these containers?}
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Container} & \textbf{Stores} & \textbf{Why} \\
+\hline
+\texttt{std::map} & accounts by number & Fast lookup by key (O(log n)) \\
+\texttt{std::vector} & transactions & Simple append-only list \\
+\texttt{std::unique\_ptr} & owns each Account & Auto cleanup, no memory leaks \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Why \texttt{unique\_ptr<Account>} and not just \texttt{Account}?}
+
+\begin{conceptbox}{Three reasons combined}
+\textbf{(1)} \texttt{Account} is abstract, so you cannot store it directly -- you must store
+a \emph{pointer}. \quad
+\textbf{(2)} A base-class pointer can hold \emph{either} a Savings or Current object
+(polymorphism). \quad
+\textbf{(3)} \texttt{unique\_ptr} automatically deletes the object when it is removed,
+preventing memory leaks.
+\end{conceptbox}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+    \node[smallbox] (k1) {1001};
+    \node[smallbox, right=2.2cm of k1] (v1) {unique\_ptr};
+    \node[box, right=1.5cm of v1, fill=boxblue] (o1) {SavingsAccount};
+
+    \node[smallbox, below=0.6cm of k1] (k2) {1002};
+    \node[smallbox, right=2.2cm of k2] (v2) {unique\_ptr};
+    \node[box, right=1.5cm of v2, fill=boxblue] (o2) {CurrentAccount};
+
+    \draw[arrow] (k1) -- node[label, above] {key} (v1);
+    \draw[arrow] (v1) -- node[label, above] {owns} (o1);
+    \draw[arrow] (k2) -- node[label, above] {key} (v2);
+    \draw[arrow] (v2) -- node[label, above] {owns} (o2);
+
+    \node[label, above=0.1cm of k1] {KEY};
+    \node[label, above=0.1cm of v1] {VALUE};
+\end{tikzpicture}
+\end{center}
+
+% ============================================================
+\section{End-to-End Flow: A Money Transfer}
+% ============================================================
+
+To see how everything connects, let's trace a complete operation:
+\textbf{transferring Rs 1500 from account 1001 (Savings) to 1002 (Current)}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+    \node[box, minimum width=11cm] (s1) {1. User selects "Transfer" in the Menu; enters 1001, 1002, 1500};
+    \node[box, below=of s1, minimum width=11cm] (s2) {2. Menu calls \texttt{bank.transfer(1001, 1002, 1500)}};
+    \node[box, below=of s2, minimum width=11cm] (s3) {3. Bank validates: not same account, amount > 0, both accounts exist};
+    \node[box, below=of s3, minimum width=11cm, fill=boxblue] (s4) {4. \texttt{sender->withdraw(1500)} -- Savings rule checks Rs 500 minimum};
+    \node[box, below=of s4, minimum width=11cm] (s5) {5. If OK: \texttt{receiver->deposit(1500)} adds money to 1002};
+    \node[box, below=of s5, minimum width=11cm] (s6) {6. Records TWO transactions (one per account)};
+    \node[box, below=of s6, minimum width=11cm] (s7) {7. \texttt{FileManager::save()} writes everything to bank\_data.txt};
+
+    \draw[arrow] (s1) -- (s2);
+    \draw[arrow] (s2) -- (s3);
+    \draw[arrow] (s3) -- (s4);
+    \draw[arrow] (s4) -- (s5);
+    \draw[arrow] (s5) -- (s6);
+    \draw[arrow] (s6) -- (s7);
+\end{tikzpicture}
+\end{center}
+
+\begin{lstlisting}[caption={src/bank.cpp - the transfer logic}]
+bool Bank::transfer(int fromAccount, int toAccount,
+                    double amount, std::string& errorMessage) {
+    if (fromAccount == toAccount) { /* error */ return false; }
+    Account* sender = findAccount(fromAccount);
+    Account* receiver = findAccount(toAccount);
+    if (sender == nullptr || receiver == nullptr) { /* error */ return false; }
+
+    if (!sender->withdraw(amount)) {     // take money out FIRST
+        errorMessage = "Sender does not have enough balance.";
+        return false;                    // nothing changed - safe
+    }
+    receiver->deposit(amount);           // only then add to receiver
+    recordTransaction(fromAccount, TransactionType::Transfer, toAccount, amount);
+    recordTransaction(toAccount, TransactionType::Transfer, fromAccount, amount);
+    save();
+    return true;
+}
+\end{lstlisting}
+
+\begin{conceptbox}{The safety guarantee}
+Money is taken from the sender \textbf{first}. If that fails (not enough balance), the
+function stops immediately and \emph{nothing changes}. The receiver only gets money if the
+sender successfully gave it. This prevents creating or losing money.
+\end{conceptbox}
+
+% ============================================================
+\section{File Persistence (Serialization)}
+% ============================================================
+
+Data survives program restarts because the \texttt{FileManager} converts objects to text
+(saving) and rebuilds them from text (loading).
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.5cm]
+    \node[box, minimum width=3.5cm] (obj) {Transaction\\\footnotesize(object in memory)};
+    \node[box, right=3cm of obj, minimum width=3.5cm, fill=boxblue] (txt)
+        {Text line\\\footnotesize\texttt{TXN|1|1001|...}};
+    \node[box, right=3cm of txt, minimum width=2.5cm] (file) {bank\_data.txt};
+
+    \draw[arrow] (obj) to[bend left=20] node[label, above] {toFileLine()} (txt);
+    \draw[arrow] (txt) to[bend left=20] node[label, below] {parseTransactionLine()} (obj);
+    \draw[arrow] (txt) -- (file);
+\end{tikzpicture}
+\end{center}
+
+\begin{lstlisting}[caption={Example contents of data/bank\_data.txt}, language=bash, basicstyle=\ttfamily\footnotesize]
+ACC|1001|Savings|Rahul Sharma|9876543210|15000.00
+ACC|1002|Current|Priya Patel|9123456780|3200.50
+
+TXN|1|1001|DEPOSIT|0|15000.00|2026-06-17 09:00:00
+TXN|2|1002|DEPOSIT|0|3200.50|2026-06-17 09:05:00
+\end{lstlisting}
+
+\begin{conceptbox}{Serialization \& Deserialization}
+\textbf{Serialization} = turning an object into text (\texttt{toFileLine}).
+\textbf{Deserialization} = rebuilding the object from text (\texttt{parseTransactionLine}).
+The \texttt{|} character separates the fields on each line.
+\end{conceptbox}
+
+% ============================================================
+\section{Compilation Process}
+% ============================================================
+
+C++ source code (text) must be compiled into a machine-readable executable.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.0cm and 1.8cm]
+    \node[smallbox] (cpp) {.cpp files\\\footnotesize(text)};
+    \node[smallbox, right=of cpp] (obj) {.obj files\\\footnotesize(machine code)};
+    \node[box, right=of obj, fill=boxblue] (exe) {banking\_system\\.exe};
+
+    \draw[arrow] (cpp) -- node[label, above] {compile} (obj);
+    \draw[arrow] (obj) -- node[label, above] {link} (exe);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Compile:} each \texttt{.cpp} file is turned into an object file (\texttt{.obj}).
+    \item \textbf{Link:} all object files are combined into one executable.
+    \item \textbf{CMakeLists.txt:} the cross-platform build recipe (used by Visual Studio / Cursor).
+    \item \textbf{build/ folder:} holds all generated files and the final \texttt{.exe} (disposable).
+\end{itemize}
+
+% ============================================================
+\section{Interview Cheat Sheet}
+% ============================================================
+
+\subsection{30-Second Pitch}
+\begin{conceptbox}{Say this}
+``I built a console banking system in C++17. It uses an abstract \texttt{Account} class with
+\texttt{Savings} and \texttt{Current} subclasses that override a virtual withdrawal rule. The
+\texttt{Bank} class handles all operations using \texttt{std::map} and \texttt{std::vector},
+and a \texttt{FileManager} saves data to a text file so it persists across runs.''
+\end{conceptbox}
+
+\subsection{Common Questions \& Answers}
+\begin{center}
+\begin{tabular}{|p{6cm}|p{8cm}|}
+\hline
+\textbf{Question} & \textbf{Answer} \\
+\hline
+Why an abstract \texttt{Account}? & So every account must be Savings or Current with its own rules. \\
+\hline
+What is polymorphism here? & \texttt{withdraw()} calls virtual \texttt{canWithdraw()}, which behaves differently per type. \\
+\hline
+Why \texttt{std::map}? & Fast O(log n) lookup of an account by its number. \\
+\hline
+Why \texttt{unique\_ptr}? & Automatic memory cleanup; single ownership; no leaks. \\
+\hline
+How does data persist? & \texttt{FileManager} serializes objects to a text file and loads them back. \\
+\hline
+How are transfers kept safe? & Withdraw from sender first; abort if it fails, so no money is lost. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Honest Limitations (shows maturity)}
+\begin{itemize}[leftmargin=*]
+    \item No authentication / login (single-user).
+    \item Saves the entire file after each operation (fine for small data).
+    \item Single-threaded, no concurrency.
+\end{itemize}
+
+\subsection{Future Improvements}
+\begin{itemize}[leftmargin=*]
+    \item Replace the text file with an \textbf{SQLite} database.
+    \item Add \textbf{login with a PIN} and password hashing.
+    \item Expose a \textbf{REST API} on top of the \texttt{Bank} class.
+\end{itemize}
+
+\vspace{1cm}
+\begin{center}
+\textit{End of document. Built as a resume portfolio project to demonstrate
+C++, OOP, STL, and software-design skills.}
+\end{center}
+
+\end{document}

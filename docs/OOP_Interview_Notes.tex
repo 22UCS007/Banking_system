@@ -1,0 +1,825 @@
+% ============================================================
+% Object-Oriented Programming Notes
+% Interview-ready LaTeX document
+% Compile with pdfLaTeX on Overleaf
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\definecolor{mainblue}{RGB}{35,82,145}
+\definecolor{lightblue}{RGB}{232,241,252}
+\definecolor{codebg}{RGB}{246,246,246}
+\definecolor{darkgreen}{RGB}{0,110,60}
+\definecolor{darkred}{RGB}{160,40,40}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mainblue,
+    urlcolor=mainblue
+}
+
+\lstdefinestyle{cppstyle}{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{mainblue}\bfseries,
+    commentstyle=\color{darkgreen}\itshape,
+    stringstyle=\color{darkred},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+\lstset{style=cppstyle}
+
+\newtcolorbox{easybox}[1]{
+    colback=lightblue,
+    colframe=mainblue,
+    title=\textbf{#1},
+    arc=2mm,
+    boxrule=0.6pt,
+    left=6pt,
+    right=6pt,
+    top=5pt,
+    bottom=5pt
+}
+
+\newtcolorbox{interviewbox}{
+    colback=green!5,
+    colframe=green!45!black,
+    title=\textbf{Interview Answer},
+    arc=2mm,
+    boxrule=0.6pt,
+    left=6pt,
+    right=6pt,
+    top=5pt,
+    bottom=5pt
+}
+
+\title{\textbf{Object-Oriented Programming Notes}\\
+\large Interview-Ready Guide with C++ Banking Project Examples}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{What is OOP?}
+% ============================================================
+
+\textbf{OOP} stands for \textbf{Object-Oriented Programming}. It is a programming style where we design software using \textbf{classes} and \textbf{objects}.
+
+\begin{easybox}{Simple Meaning}
+OOP means representing real-world entities as objects. Each object has:
+\begin{itemize}
+    \item \textbf{Data} -- properties or attributes
+    \item \textbf{Functions} -- behavior or actions
+\end{itemize}
+\end{easybox}
+
+Example from the Banking Management System:
+
+\begin{lstlisting}
+class Account {
+protected:
+    int accountNumber_;
+    std::string holderName_;
+    double balance_;
+};
+\end{lstlisting}
+
+Here, \texttt{Account} represents a real bank account. It has data such as account number, holder name, and balance.
+
+\begin{interviewbox}
+OOP is a programming approach based on classes and objects. It helps organize code by combining data and behavior together. It improves code reuse, security, and maintainability.
+\end{interviewbox}
+
+% ============================================================
+\section{Class and Object}
+% ============================================================
+
+\subsection{Class}
+
+A \textbf{class} is a blueprint or template. It defines what data and functions an object will have.
+
+\begin{lstlisting}
+class Account {
+public:
+    void deposit(double amount);
+};
+\end{lstlisting}
+
+\subsection{Object}
+
+An \textbf{object} is a real instance created from a class.
+
+\begin{lstlisting}
+Account acc1;
+\end{lstlisting}
+
+Here, \texttt{Account} is the class and \texttt{acc1} is the object.
+
+\begin{center}
+\begin{tikzpicture}[node distance=2cm]
+    \node[draw, rounded corners, fill=lightblue, minimum width=4cm, minimum height=1cm] (class) {Class: Account};
+    \node[draw, rounded corners, fill=green!10, below left=of class, minimum width=3cm] (obj1) {Object: acc1};
+    \node[draw, rounded corners, fill=green!10, below right=of class, minimum width=3cm] (obj2) {Object: acc2};
+    \draw[-{Stealth}, thick] (class) -- (obj1);
+    \draw[-{Stealth}, thick] (class) -- (obj2);
+\end{tikzpicture}
+\end{center}
+
+\begin{interviewbox}
+A class is a blueprint that defines data members and member functions. An object is an instance of a class that occupies memory and can use those functions.
+\end{interviewbox}
+
+% ============================================================
+\section{Encapsulation}
+% ============================================================
+
+\textbf{Encapsulation} means binding data and functions together inside a class and controlling direct access to the data.
+
+In the Banking project:
+
+\begin{lstlisting}
+protected:
+    int accountNumber_;
+    std::string holderName_;
+    std::string phone_;
+    double balance_;
+\end{lstlisting}
+
+The balance is not directly changed from outside. It is changed through controlled functions:
+
+\begin{lstlisting}
+void deposit(double amount);
+bool withdraw(double amount);
+\end{lstlisting}
+
+\begin{easybox}{Why Encapsulation is Useful}
+\begin{itemize}
+    \item Protects data from invalid changes
+    \item Keeps implementation details hidden
+    \item Makes code easier to maintain
+    \item Allows validation before changing data
+\end{itemize}
+\end{easybox}
+
+\begin{interviewbox}
+Encapsulation is wrapping data and functions inside a class and controlling access using access specifiers like private, protected, and public. In my Banking project, balance cannot be changed directly; it is changed only through deposit and withdraw functions.
+\end{interviewbox}
+
+% ============================================================
+\section{Abstraction}
+% ============================================================
+
+\textbf{Abstraction} means showing only essential features and hiding internal implementation details.
+
+Example:
+
+\begin{lstlisting}
+account->withdraw(amount);
+\end{lstlisting}
+
+The caller only knows that money is being withdrawn. The caller does not need to know the internal rules.
+
+In the project:
+
+\begin{lstlisting}
+class Account {
+public:
+    virtual bool canWithdraw(double amount) const = 0;
+};
+\end{lstlisting}
+
+\texttt{Account} provides a common interface. The actual withdrawal rule is implemented inside \texttt{SavingsAccount} and \texttt{CurrentAccount}.
+
+\begin{interviewbox}
+Abstraction means hiding implementation details and exposing only necessary functionality. In my Banking project, the Bank class calls withdraw without knowing the exact withdrawal rule. The rule is hidden inside SavingsAccount and CurrentAccount.
+\end{interviewbox}
+
+% ============================================================
+\section{Inheritance}
+% ============================================================
+
+\textbf{Inheritance} allows one class to reuse the properties and behavior of another class.
+
+\begin{lstlisting}
+class SavingsAccount : public Account {
+    // Savings-specific rules
+};
+
+class CurrentAccount : public Account {
+    // Current-specific rules
+};
+\end{lstlisting}
+
+Here, \texttt{Account} is the \textbf{base class}, while \texttt{SavingsAccount} and \texttt{CurrentAccount} are \textbf{derived classes}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.7cm]
+    \node[draw, rounded corners, fill=lightblue, minimum width=4cm, align=center] (base) {Account\\Base Class};
+    \node[draw, rounded corners, fill=green!10, below left=of base, minimum width=3.5cm] (savings) {SavingsAccount};
+    \node[draw, rounded corners, fill=green!10, below right=of base, minimum width=3.5cm] (current) {CurrentAccount};
+    \draw[-{Stealth}, thick] (savings) -- node[left] {is-a} (base);
+    \draw[-{Stealth}, thick] (current) -- node[right] {is-a} (base);
+\end{tikzpicture}
+\end{center}
+
+\begin{easybox}{Why Inheritance is Used}
+\begin{itemize}
+    \item Common account data is written once in \texttt{Account}
+    \item Savings and Current reuse that data
+    \item Only the different withdrawal rules are written separately
+    \item It reduces duplication
+\end{itemize}
+\end{easybox}
+
+\begin{interviewbox}
+Inheritance allows a derived class to acquire properties and functions of a base class. In my project, SavingsAccount and CurrentAccount inherit from Account, so common fields like account number, holder name, phone, and balance are written once in the base class.
+\end{interviewbox}
+
+% ============================================================
+\section{Polymorphism}
+% ============================================================
+
+\textbf{Polymorphism} means one interface can have multiple behaviors.
+
+In the Banking project, the same function name \texttt{canWithdraw()} behaves differently for different account types.
+
+\begin{lstlisting}
+// SavingsAccount rule
+bool SavingsAccount::canWithdraw(double amount) const {
+    return (balance_ - amount) >= kMinBalance;
+}
+
+// CurrentAccount rule
+bool CurrentAccount::canWithdraw(double amount) const {
+    return (balance_ - amount) >= -kOverdraftLimit;
+}
+\end{lstlisting}
+
+The Bank can simply call:
+
+\begin{lstlisting}
+account->withdraw(amount);
+\end{lstlisting}
+
+But the correct rule runs automatically depending on the real object type.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+    \node[draw, rounded corners, fill=lightblue, minimum width=5cm] (call) {Bank calls account->withdraw()};
+    \node[draw, rounded corners, fill=yellow!15, below=of call, minimum width=5cm] (base) {Account::withdraw()};
+    \node[draw, rounded corners, fill=yellow!15, below=of base, minimum width=5cm] (virtual) {virtual canWithdraw()};
+    \node[draw, rounded corners, fill=green!10, below left=of virtual, minimum width=3.2cm] (savings) {Savings rule};
+    \node[draw, rounded corners, fill=green!10, below right=of virtual, minimum width=3.2cm] (current) {Current rule};
+
+    \draw[-{Stealth}, thick] (call) -- (base);
+    \draw[-{Stealth}, thick] (base) -- (virtual);
+    \draw[-{Stealth}, thick] (virtual) -- (savings);
+    \draw[-{Stealth}, thick] (virtual) -- (current);
+\end{tikzpicture}
+\end{center}
+
+\begin{interviewbox}
+Polymorphism allows the same function call to behave differently based on the actual object type. In my Banking project, the Bank calls withdraw through an Account pointer, and C++ automatically applies the Savings or Current withdrawal rule.
+\end{interviewbox}
+
+% ============================================================
+\section{Function Overriding}
+% ============================================================
+
+\textbf{Function overriding} happens when a derived class provides its own implementation of a virtual function from the base class.
+
+Base class:
+
+\begin{lstlisting}
+virtual bool canWithdraw(double amount) const = 0;
+\end{lstlisting}
+
+Derived class:
+
+\begin{lstlisting}
+bool SavingsAccount::canWithdraw(double amount) const override {
+    return (balance_ - amount) >= kMinBalance;
+}
+\end{lstlisting}
+
+\begin{easybox}{Requirements for Overriding}
+\begin{itemize}
+    \item There must be inheritance
+    \item Function name must be the same
+    \item Parameters must be the same
+    \item Base function should be virtual
+    \item Derived function can use \texttt{override}
+\end{itemize}
+\end{easybox}
+
+\begin{interviewbox}
+Function overriding occurs when a derived class gives its own implementation of a virtual function declared in the base class. In my project, SavingsAccount and CurrentAccount override canWithdraw to apply different withdrawal rules.
+\end{interviewbox}
+
+% ============================================================
+\section{Function Overloading}
+% ============================================================
+
+\textbf{Function overloading} means having multiple functions with the same name but different parameter lists or const behavior.
+
+Example:
+
+\begin{lstlisting}
+void print(int x);
+void print(std::string s);
+\end{lstlisting}
+
+In the Banking project:
+
+\begin{lstlisting}
+Account* findAccount(int accountNumber);
+const Account* findAccount(int accountNumber) const;
+\end{lstlisting}
+
+These are overloaded versions of \texttt{findAccount}. One returns a modifiable account pointer, and the other returns a read-only account pointer.
+
+\begin{interviewbox}
+Function overloading means defining multiple functions with the same name but different parameters or const behavior. It is resolved at compile time.
+\end{interviewbox}
+
+% ============================================================
+\section{Overloading vs Overriding}
+% ============================================================
+
+\begin{center}
+\begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Point} & \textbf{Overloading} & \textbf{Overriding} \\
+\hline
+Meaning & Same function name, different parameters & Derived class changes base virtual function \\
+\hline
+Inheritance required? & No & Yes \\
+\hline
+Resolved at & Compile time & Runtime \\
+\hline
+Example & \texttt{findAccount()} overloads & \texttt{canWithdraw()} in Savings/Current \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{Constructor}
+% ============================================================
+
+A \textbf{constructor} is a special function that runs automatically when an object is created.
+
+Example:
+
+\begin{lstlisting}
+Account::Account(int accountNumber, std::string holderName,
+                 std::string phone, double balance)
+    : accountNumber_(accountNumber),
+      holderName_(std::move(holderName)),
+      phone_(std::move(phone)),
+      balance_(balance) {}
+\end{lstlisting}
+
+\begin{easybox}{Important Points}
+\begin{itemize}
+    \item Constructor name is same as class name
+    \item It has no return type
+    \item It initializes object data
+    \item Member initializer list is preferred
+\end{itemize}
+\end{easybox}
+
+\begin{interviewbox}
+A constructor initializes an object when it is created. In my project, the Account constructor initializes account number, holder name, phone, and balance.
+\end{interviewbox}
+
+% ============================================================
+\section{Destructor}
+% ============================================================
+
+A \textbf{destructor} runs when an object is destroyed.
+
+In the project:
+
+\begin{lstlisting}
+virtual ~Account() = default;
+\end{lstlisting}
+
+This is a \textbf{virtual destructor}. It is important because derived objects are stored using base class pointers:
+
+\begin{lstlisting}
+std::unique_ptr<Account>
+\end{lstlisting}
+
+If a base class has virtual functions, it should generally have a virtual destructor. This ensures correct cleanup when deleting derived objects through a base pointer.
+
+\begin{interviewbox}
+A destructor cleans up an object when it is destroyed. In my project, Account has a virtual destructor because objects are accessed through base class pointers. This ensures proper cleanup of SavingsAccount and CurrentAccount objects.
+\end{interviewbox}
+
+% ============================================================
+\section{Access Specifiers}
+% ============================================================
+
+C++ has three main access specifiers:
+
+\begin{center}
+\begin{tabular}{|p{3cm}|p{7cm}|p{4cm}|}
+\hline
+\textbf{Specifier} & \textbf{Meaning} & \textbf{Project Example} \\
+\hline
+\texttt{public} & Accessible from outside the class & \texttt{deposit()}, \texttt{withdraw()} \\
+\hline
+\texttt{private} & Accessible only inside the same class & \texttt{accounts\_}, \texttt{transactions\_} \\
+\hline
+\texttt{protected} & Accessible inside class and derived classes & \texttt{balance\_} in \texttt{Account} \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{interviewbox}
+Access specifiers control visibility of class members. Public members can be accessed everywhere, private members only inside the class, and protected members inside the class and derived classes.
+\end{interviewbox}
+
+% ============================================================
+\section{Abstract Class}
+% ============================================================
+
+An \textbf{abstract class} is a class that contains at least one pure virtual function.
+
+In the Banking project:
+
+\begin{lstlisting}
+class Account {
+public:
+    virtual bool canWithdraw(double amount) const = 0;
+};
+\end{lstlisting}
+
+Because of \texttt{= 0}, \texttt{Account} is abstract. You cannot create:
+
+\begin{lstlisting}
+Account acc;   // Not allowed
+\end{lstlisting}
+
+But you can create:
+
+\begin{lstlisting}
+SavingsAccount savings;
+CurrentAccount current;
+\end{lstlisting}
+
+\begin{interviewbox}
+An abstract class cannot be instantiated directly. It is used as a base class to define a common interface. In my project, Account is abstract because every account type must define its own withdrawal rule.
+\end{interviewbox}
+
+% ============================================================
+\section{Pure Virtual Function}
+% ============================================================
+
+A \textbf{pure virtual function} is declared using \texttt{= 0}.
+
+\begin{lstlisting}
+virtual bool canWithdraw(double amount) const = 0;
+\end{lstlisting}
+
+It means the derived class must implement this function.
+
+\begin{interviewbox}
+A pure virtual function has no implementation in the base class and forces derived classes to provide their own implementation.
+\end{interviewbox}
+
+% ============================================================
+\section{Runtime Polymorphism}
+% ============================================================
+
+Runtime polymorphism happens using:
+
+\begin{itemize}
+    \item Inheritance
+    \item Virtual functions
+    \item Base class pointer or reference
+\end{itemize}
+
+Example from the project:
+
+\begin{lstlisting}
+std::unique_ptr<Account> account;
+account->withdraw(amount);
+\end{lstlisting}
+
+Even though the pointer type is \texttt{Account}, the real object may be \texttt{SavingsAccount} or \texttt{CurrentAccount}. C++ decides at runtime which withdrawal rule to use.
+
+\begin{interviewbox}
+Runtime polymorphism allows function calls to be resolved at runtime using virtual functions. In my project, the Bank stores different account types through Account pointers and the correct canWithdraw function runs automatically.
+\end{interviewbox}
+
+% ============================================================
+\section{Compile-Time Polymorphism}
+% ============================================================
+
+Compile-time polymorphism means the function to call is decided during compilation.
+
+Common examples:
+
+\begin{itemize}
+    \item Function overloading
+    \item Operator overloading
+    \item Templates
+\end{itemize}
+
+Example:
+
+\begin{lstlisting}
+void show(int x);
+void show(std::string text);
+\end{lstlisting}
+
+The compiler decides which \texttt{show} function to call based on the argument type.
+
+\begin{interviewbox}
+Compile-time polymorphism is resolved during compilation, usually through function overloading, operator overloading, or templates.
+\end{interviewbox}
+
+% ============================================================
+\section{Composition / Has-A Relationship}
+% ============================================================
+
+Composition means one class contains objects of another class.
+
+In the Banking project:
+
+\begin{lstlisting}
+class Bank {
+private:
+    std::map<int, std::unique_ptr<Account>> accounts_;
+    std::vector<Transaction> transactions_;
+};
+\end{lstlisting}
+
+This means:
+
+\begin{itemize}
+    \item A \texttt{Bank} has accounts
+    \item A \texttt{Bank} has transactions
+\end{itemize}
+
+This is a \textbf{has-a} relationship.
+
+\begin{easybox}{Inheritance vs Composition}
+\begin{itemize}
+    \item \textbf{Inheritance:} SavingsAccount is an Account
+    \item \textbf{Composition:} Bank has Accounts
+\end{itemize}
+\end{easybox}
+
+\begin{interviewbox}
+Composition means one class contains objects of another class. In my project, Bank has a collection of Account objects and Transaction records.
+\end{interviewbox}
+
+% ============================================================
+\section{Association, Aggregation, and Composition}
+% ============================================================
+
+\subsection{Association}
+Association means two classes are connected or use each other.
+
+Example: \texttt{Menu} uses \texttt{Bank}.
+
+\subsection{Aggregation}
+Aggregation is a weak has-a relationship. The contained object can exist independently.
+
+Example: A department has teachers, but teachers can exist without the department.
+
+\subsection{Composition}
+Composition is a strong has-a relationship. The contained object is strongly owned by the parent.
+
+In the project, \texttt{Bank} owns accounts using \texttt{unique\_ptr}. This is closer to composition because the Bank manages the lifetime of accounts.
+
+\begin{interviewbox}
+Association means classes are related, aggregation is weak ownership, and composition is strong ownership. In my project, Bank strongly owns Account objects using unique\_ptr.
+\end{interviewbox}
+
+% ============================================================
+\section{Virtual Function and VTable}
+% ============================================================
+
+A \textbf{virtual function} allows C++ to decide at runtime which function version to call.
+
+Internally, C++ usually uses:
+
+\begin{itemize}
+    \item \textbf{vtable} -- table of virtual function addresses
+    \item \textbf{vptr} -- hidden pointer inside each object pointing to its vtable
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm]
+    \node[draw, rounded corners, fill=lightblue, minimum width=4cm] (obj) {SavingsAccount object};
+    \node[draw, rounded corners, fill=yellow!20, right=of obj, minimum width=4cm] (table) {SavingsAccount vtable};
+    \node[draw, rounded corners, fill=green!10, right=of table, minimum width=4cm] (func) {Savings canWithdraw()};
+    \draw[-{Stealth}, thick] (obj) -- node[above] {vptr} (table);
+    \draw[-{Stealth}, thick] (table) -- node[above] {function address} (func);
+\end{tikzpicture}
+\end{center}
+
+\begin{interviewbox}
+Virtual functions enable runtime polymorphism. Internally, each polymorphic object has a hidden vptr pointing to a vtable. When a virtual function is called through a base pointer, the vtable helps C++ call the correct derived function.
+\end{interviewbox}
+
+% ============================================================
+\section{Smart Pointer: \texttt{unique\_ptr}}
+% ============================================================
+
+\texttt{std::unique\_ptr} is a smart pointer that owns an object and automatically deletes it when it is no longer needed.
+
+In the project:
+
+\begin{lstlisting}
+std::map<int, std::unique_ptr<Account>> accounts_;
+\end{lstlisting}
+
+This means:
+
+\begin{itemize}
+    \item The map stores accounts by account number
+    \item Each account is owned by a \texttt{unique\_ptr}
+    \item Memory is cleaned automatically
+    \item No manual \texttt{delete} is needed
+\end{itemize}
+
+\begin{interviewbox}
+I used unique\_ptr to manage Account objects safely. It ensures single ownership and automatically frees memory, preventing memory leaks.
+\end{interviewbox}
+
+% ============================================================
+\section{\texttt{std::move} and Move Semantics}
+% ============================================================
+
+\texttt{std::move} allows ownership or internal data to be transferred instead of copied.
+
+Example:
+
+\begin{lstlisting}
+accounts_[accountNumber] = std::move(account);
+\end{lstlisting}
+
+Here, ownership of the \texttt{unique\_ptr} is moved into the map. After this, the map owns the account.
+
+Another example:
+
+\begin{lstlisting}
+holderName_(std::move(holderName))
+\end{lstlisting}
+
+The string data is moved into the member variable instead of being copied again.
+
+\begin{interviewbox}
+std::move does not move data by itself; it marks an object as movable. For unique\_ptr, it transfers ownership. For strings, it can transfer internal memory instead of copying.
+\end{interviewbox}
+
+% ============================================================
+\section{OOP Concepts in the Banking Project}
+% ============================================================
+
+\begin{center}
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+\textbf{OOP Concept} & \textbf{Project Example} \\
+\hline
+Class & \texttt{Account}, \texttt{Bank}, \texttt{Transaction}, \texttt{Menu} \\
+\hline
+Object & Actual Savings or Current account created at runtime \\
+\hline
+Encapsulation & Balance is protected and modified only through methods \\
+\hline
+Abstraction & \texttt{Account} provides a common interface \\
+\hline
+Inheritance & \texttt{SavingsAccount} and \texttt{CurrentAccount} inherit \texttt{Account} \\
+\hline
+Polymorphism & \texttt{canWithdraw()} behaves differently for each account type \\
+\hline
+Overriding & Savings and Current override \texttt{canWithdraw()} \\
+\hline
+Constructor & Initializes account data \\
+\hline
+Destructor & \texttt{virtual \textasciitilde Account()} \\
+\hline
+Composition & \texttt{Bank} contains accounts and transactions \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{Best Project Explanation}
+% ============================================================
+
+\begin{easybox}{Use this explanation}
+My project follows OOP design. I created an abstract base class called \texttt{Account}, which stores common details like account number, holder name, phone number, and balance. Then I created two derived classes: \texttt{SavingsAccount} and \texttt{CurrentAccount}. Both inherit from \texttt{Account}, but they override \texttt{canWithdraw()} because their withdrawal rules are different.
+
+The \texttt{Bank} class manages all accounts using a \texttt{std::map} of \texttt{std::unique\_ptr<Account>}. This lets the Bank store different account types through base class pointers and use runtime polymorphism. The project demonstrates encapsulation, abstraction, inheritance, polymorphism, constructors, destructors, and composition.
+\end{easybox}
+
+% ============================================================
+\section{Common Interview Questions}
+% ============================================================
+
+\subsection*{Q1. What is OOP?}
+OOP is a programming paradigm based on objects. It organizes code using classes, objects, inheritance, polymorphism, encapsulation, and abstraction.
+
+\subsection*{Q2. What is encapsulation?}
+Encapsulation means wrapping data and methods inside a class and restricting direct access to data.
+
+\subsection*{Q3. What is abstraction?}
+Abstraction means hiding internal implementation and exposing only essential features.
+
+\subsection*{Q4. What is inheritance?}
+Inheritance allows a derived class to reuse and extend the properties and behavior of a base class.
+
+\subsection*{Q5. What is polymorphism?}
+Polymorphism means one interface can have multiple behaviors. In C++, it is commonly achieved using virtual functions and function overriding.
+
+\subsection*{Q6. What is the difference between overloading and overriding?}
+Overloading means same function name with different parameters. Overriding means a derived class provides its own implementation of a base class virtual function.
+
+\subsection*{Q7. Why did you use a virtual function?}
+I used virtual functions so the correct withdrawal rule runs depending on whether the actual account is SavingsAccount or CurrentAccount.
+
+\subsection*{Q8. Why is Account an abstract class?}
+Because a generic account should not exist directly. Only specific account types like Savings or Current should exist, each with its own withdrawal rule.
+
+\subsection*{Q9. Why did you use a virtual destructor?}
+Because derived objects are accessed through base class pointers. A virtual destructor ensures proper cleanup.
+
+\subsection*{Q10. What is the main OOP strength of this project?}
+The main strength is runtime polymorphism. The Bank handles all accounts through the same Account interface, while each account type has its own withdrawal behavior.
+
+% ============================================================
+\section{Final Revision Sheet}
+% ============================================================
+
+\begin{center}
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+\textbf{Term} & \textbf{Meaning} \\
+\hline
+Class & Blueprint \\
+\hline
+Object & Real instance of a class \\
+\hline
+Encapsulation & Data protection using access control \\
+\hline
+Abstraction & Hide details, show interface \\
+\hline
+Inheritance & Reuse features from parent class \\
+\hline
+Polymorphism & Same call, different behavior \\
+\hline
+Overriding & Child changes parent virtual function \\
+\hline
+Overloading & Same function name, different parameters \\
+\hline
+Constructor & Initializes object \\
+\hline
+Destructor & Cleans object \\
+\hline
+Abstract class & Class with at least one pure virtual function \\
+\hline
+Pure virtual function & Function declared using \texttt{= 0} \\
+\hline
+Composition & Has-a relationship \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{easybox}{For your project, remember this}
+\begin{itemize}
+    \item \texttt{Account} = abstract base class
+    \item \texttt{SavingsAccount} and \texttt{CurrentAccount} = child classes
+    \item \texttt{canWithdraw()} = overridden virtual function
+    \item \texttt{Bank} = manages all accounts
+    \item \texttt{std::map + std::unique\_ptr} = stores accounts safely
+    \item \texttt{virtual} = enables runtime polymorphism
+\end{itemize}
+\end{easybox}
+
+\end{document}
